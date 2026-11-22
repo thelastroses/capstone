@@ -108,20 +108,22 @@ const Home = () => {
         )}
 
         <Canvas className="button-hover"
-          camera={{ position: [5, 0, 5], fov: 30, zoom: .6}}
+          camera={{ position: [3, 2, 3], fov: 30, zoom: .6}}
           onPointerMissed={() => {
             setSelectedArtwork(null);
             setControlsEnabled(true);
           }}
         >
           
-          <OrbitControls enabled={controlsEnabled} target = {[0,0,0]} />
+          <OrbitControls enabled={controlsEnabled} target = {[-3,1,-3]} />
 
-          <ambientLight intensity={0.5} />
-          <directionalLight position={[10, 10, 5]} intensity={1} />
-          
           <Suspense fallback={null}>
-            <Stage environment="city" intensity={0.6}>
+            <Stage
+              adjustCamera={false}
+              center={{ disable: true }}
+              environment="city"
+              intensity={0.25}
+            >
               <Gallery />
               {frontWallArtworks.map((artwork, index, artworks) => {
                 const imageUrl = artwork.image_url || supabase.storage
