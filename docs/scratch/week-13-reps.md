@@ -54,6 +54,12 @@ docs/secrets-checklist.md:53:APP_BASE_URL=http://127.0.0.1:8080
 
 -   The addess do not expose any personal usernames or paths.
 
+## Rep 4 - Every command gets an expected result
+
+Reflect: Which command’s real output surprised you — a warning you had stopped seeing, a prompt you answer automatically, a line that looks like an error but is not?
+
+-   No commands output surprised me
+
 ## Rep - 7 The feature-to-code map and one real first issue
 
 -   Table in onboarding file

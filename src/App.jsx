@@ -1,6 +1,6 @@
 import Gallery, { ArtworkCanvas } from "./Gallery";
-import { Suspense, useState, useEffect } from 'react';
-import { Canvas } from '@react-three/fiber';
+import { Suspense, useState, useEffect, useRef } from 'react';
+import { Canvas, useFrame } from '@react-three/fiber';
 import { OrbitControls, Stage, Text} from '@react-three/drei';
 import { BrowserRouter, Routes, Route, Link } from "react-router-dom";
 import Upload from "./Upload.jsx";
@@ -19,6 +19,57 @@ export function getOnly2DArtworks(artworks){
 export function getOnly3DArtworks(artworks){
   return artworks.filter(artwork =>
     artwork.gallery_type === "3D" || artwork.gallery_type === "both"
+  );
+}
+
+function getWallArtworkLayout(index, spacing, start) {
+  return {
+    alongWall: start + index * spacing,
+    width: 0.85,
+  };
+}
+
+export function getBoundedTranslation(targetPosition, cameraPosition, min, max) {
+  const minTranslation = Math.max(min - targetPosition, min - cameraPosition);
+  const maxTranslation = Math.min(max - targetPosition, max - cameraPosition);
+  return Math.max(minTranslation, Math.min(maxTranslation, 0));
+}
+
+function BoundedOrbitControls({ enabled }) {
+  const controlsRef = useRef(null);
+
+  useFrame(() => {
+    const controls = controlsRef.current;
+    if (!controls || !controls.enabled) return;
+
+    const target = controls.target;
+    const cameraPosition = controls.object.position;
+    const deltaX = getBoundedTranslation(target.x, cameraPosition.x, -3.8, 3.8);
+    const deltaY = getBoundedTranslation(target.y, cameraPosition.y, 0.25, 3.75);
+    const deltaZ = getBoundedTranslation(target.z, cameraPosition.z, -4.35, 4.35);
+
+    if (deltaX || deltaY || deltaZ) {
+      target.x += deltaX;
+      target.y += deltaY;
+      target.z += deltaZ;
+      cameraPosition.x += deltaX;
+      cameraPosition.y += deltaY;
+      cameraPosition.z += deltaZ;
+    }
+  });
+
+  return (
+    <OrbitControls
+      ref={controlsRef}
+      enabled={enabled}
+      target={[-3, 1, -3]}
+      minDistance={4}
+      maxDistance={8.6}
+      minAzimuthAngle={Math.PI / 9}
+      maxAzimuthAngle={Math.PI / 3}
+      minPolarAngle={(5 * Math.PI) / 12}
+      maxPolarAngle={Math.PI / 2}
+    />
   );
 }
 
@@ -108,14 +159,14 @@ const Home = () => {
         )}
 
         <Canvas className="button-hover"
-          camera={{ position: [3, 2, 3], fov: 30, zoom: .6}}
+          camera={{ position: [3, 1.5, 3], fov: 39.6, zoom: .6}}
           onPointerMissed={() => {
             setSelectedArtwork(null);
             setControlsEnabled(true);
           }}
         >
           
-          <OrbitControls enabled={controlsEnabled} target = {[-3,1,-3]} />
+          <BoundedOrbitControls enabled={controlsEnabled} />
 
           <Suspense fallback={null}>
             <Stage
@@ -125,7 +176,8 @@ const Home = () => {
               intensity={0.25}
             >
               <Gallery />
-              {frontWallArtworks.map((artwork, index, artworks) => {
+              {frontWallArtworks.map((artwork, index) => {
+                const layout = getWallArtworkLayout(index, 1.75, -2.35);
                 const imageUrl = artwork.image_url || supabase.storage
                   .from('artworks')
                   .getPublicUrl(artwork.png_path).data.publicUrl;
@@ -135,9 +187,9 @@ const Home = () => {
                     key={artwork.id}
                     artwork={artwork}
                     imageUrl={imageUrl}
-                    position={[0 + (index - (artworks.length - 1) / 2) * 1.2, 2, -3.35]}
-                    width={1}
-                    height={5}
+                    position={[layout.alongWall, 2, -4.16]}
+                    width={layout.width}
+                    height={3}
                     onSelect={(selected) => {
                       setSelectedArtwork(selected);
                       setControlsEnabled(false);
@@ -145,7 +197,8 @@ const Home = () => {
                   />
                 );
               })}
-              {leftWallArtworks.map((artwork, index, artworks) => {
+              {leftWallArtworks.map((artwork, index) => {
+                const layout = getWallArtworkLayout(index, 1.75, -3.065);
                 const imageUrl = artwork.image_url || supabase.storage
                   .from('artworks')
                   .getPublicUrl(artwork.png_path).data.publicUrl;
@@ -153,15 +206,15 @@ const Home = () => {
                 return (
                   <group
                     key={artwork.id}
-                    position={[-3.35, 2, 0 + (index - (artworks.length - 1) / 2) * 1.2]}
+                    position={[-3.46, 2, layout.alongWall]}
                     rotation={[0, Math.PI / 2, 0]}
                   >
                     <ArtworkCanvas
                       artwork={artwork}
                       imageUrl={imageUrl}
                       position={[0, 0, 0]}
-                      width={1}
-                      height={5}
+                      width={layout.width}
+                      height={3}
                       onSelect={(selected) => {
                         setSelectedArtwork(selected);
                         setControlsEnabled(false);
@@ -174,7 +227,7 @@ const Home = () => {
               {!databaseUnavailable && !isLoadingImages && images.length === 0 && (
       
       
-            <Text color="#f15a30" fontSize={0.5} position={[1,.5,1]} rotation={[0,.75,0]}>
+            <Text color="#f15a30" fontSize={0.2} position={[0,2.0,0]} rotation={[0,.75,0]}>
               To begin uploading choose an artwork and drop it into the dashed box above
             </Text>
        
@@ -182,7 +235,6 @@ const Home = () => {
         )}
             </Stage>
           </Suspense>
-          <Text position={[5, 0, 5]} rotation={[0,.75,0]}>Gallery</Text>
         </Canvas>
         
       {selectedArtwork && (

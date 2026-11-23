@@ -5,7 +5,7 @@ How to rotate it: Update the Supabase key, run the setup, and test that the webs
 Who to tell: Tell the project maintainer (which is me (Jennifer Spencer)). Tell Dr. Litman if a key gets exposed
 How long rotation takes: Takes about 30 minutes to rotate and then test to ensure that the website still works
 
-# Runbook — {{PROJECT NAME}}
+# Runbook — Art Galleru
 
 For the person operating this system, possibly at an inconvenient hour, possibly without you.
 Every command below has been run by a human on a machine that is not the author's laptop.
@@ -15,24 +15,29 @@ Every command below has been run by a human on a machine that is not the author'
 | Environment | Where | Who has access | How to get in |
 |---|---|---|---|
 | Local | developer machine | anyone with the repo | see `README.md` |
-| {{Staging}} | {{URL or "none"}} | {{names/roles}} | {{steps}} |
-| {{Production}} | {{URL or "none"}} | {{names/roles}} | {{steps}} |
+| Production | Vercel | Artist and Viewer (anyone with link) | Open the deployed website https://jennifer-spencer-art-gallery.vercel.app/ |
 
-Where the data actually lives: {{host, database name, storage bucket}}.
-Where the logs actually live: {{path or console}}.
+Where the data actually lives: Local: Supabase running through Docker Desktop with database and storage. Production hosted supabase project -Vercel.
+Where the logs actually live: Local: Git Bash ./script/setup, ./script/smoke, npm run dev; logs in Docker Desktop. Production: Vercel dashboard; Supabase dashboard
 
 ## 2. Start, stop, restart
 
 ```
 # start
-{{command}}
-# expected: {{success line}}
+./script/setup
+Setup complete. Start the app with npm run dev
+
+./script/smoke
+SMOKE OK: http://127.0.0.1:54321/rest/v1/artwork?select=png_name returned the seeded row (pumpkinpie.png). The skeleton walks.
+
+./script/start
+Given Local Host Url
 
 # stop
-{{command}}
+Ctrl + C to stop running Vite
 
 # restart after a config change
-{{command}}
+./script/start
 ```
 
 ## 3. Health check
@@ -40,54 +45,36 @@ Where the logs actually live: {{path or console}}.
 The one thing you run to answer "is it alive?":
 
 ```
-{{command or curl}}
+./script/smoke
 ```
 
-Healthy looks like: `{{exact output}}`
-Unhealthy looks like: `{{exact output}}` → go to section 6.
+Healthy looks like: `SMOKE OK: http://127.0.0.1:54321/rest/v1/artwork?select=png_name returned the seeded row (pumpkinpie.png). The skeleton walks.`
+Unhealthy looks like: `SMOKE FAIL: VITE_SUPABASE_ANON_KEY is missing; run ./script/setup first (or set SMOKE_API_KEY)` → go to section 6.
 
 ## 4. Routine operations
 
 | Task | Command | How often | Expected result |
 |---|---|---|---|
-| Back up the data | `{{command}}` | {{cadence}} | {{file/size}} |
-| Restore from a backup | `{{command}}` | on demand | {{how you verify it worked}} |
-| Apply a schema change | `{{command}}` | on release | {{output}} |
-| Rotate a key or secret | {{steps}} | {{cadence}} | {{how you verify}} |
-| Seed demo data | `{{command}}` | for demos | {{output}} |
+| Apply a schema change | For Local: `./script/setup` For Production: `npm exec -- supabase migration new 0008-test and` make sql changes then `npm exec -- supabase db push` | on release | Supabase starts, migrations are applied and setup completes successfully |
+| Rotate a key or secret | Runbook.md list at the top of the page | If a key or secret is suspected to be exposed | Key is saved in .env.local and the ./script/smoke passes |
+| Seed demo data | `./script/setup` | for demos | The sample pumpkinpie.png artwork is there in the local Supabase database and storage |
 
 ## 5. Normal readings
 
 So the operator can tell abnormal from normal:
 
-- Startup time: about {{N}} seconds.
-- Typical response time for {{the main operation}}: about {{N}} ms.
-- Log lines you should expect to see and safely ignore: {{examples}}.
-- Known limits: {{rate limits, row counts, concurrent users, disk}} — behavior at the limit: {{what happens}}.
+- Startup time: about 60 seconds.
+- Typical response time for gallery load: about 919 ms.
+- Known limits: 20 artworks — behavior at the limit: Stops upload gives limit message.
 
-## 6. Failure catalogue
+## 6. Escalation and the things only a human can decide
 
-Copy this block once per failure. Write these from your defect log, not from imagination.
+- Data loss suspected → **stop.** Do not restart. Contact: Jennifer Spencer at jspencer@gmail.com
+- A third-party service is down → https://status.supabase.com/; the system shows a preset artwork and a message with retry connection.
+- A secret may be exposed → rotate first, investigate second. Steps: Listed at the top of the runbook.md.
+- Contact: Jennifer Spencer email: jspencer0709@gmail.com, Expected response time: 2 business days
 
-### F-01 — {{Short symptom, in the operator's words}}
+## 7. Last verified
 
-- **Symptom:** {{exact error text or observed behavior}}
-- **First check:** `{{command}}` → {{what you are looking for}}
-- **Likely cause:** {{cause}}
-- **Fix:** `{{command or steps}}`
-- **Verify the fix:** {{the health check or the specific action that should now work}}
-- **If that does not work:** {{next thing to try, or "stop and escalate — see section 7"}}
-
-### F-02 — {{...}}
-
-## 7. Escalation and the things only a human can decide
-
-- Data loss suspected → **stop.** Do not restart. {{who to contact, what to preserve}}.
-- A third-party service is down → {{status page URL}}; the system {{degrades how}}.
-- A secret may be exposed → rotate first, investigate second. Steps: {{...}}.
-- Contact: {{name, email, expected response time — and, after handoff, who owns this instead}}.
-
-## 8. Last verified
-
-This runbook was executed end to end on {{date}} by {{name}} on {{machine/OS}}.
+This runbook was executed end to end on 2026-11-22 by Jennifer Spencer on Windows 11.
 Anything not verified on that date is marked **UNVERIFIED** in the text above.

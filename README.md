@@ -87,25 +87,25 @@ python tools/coverage_report.py docs/traceability.csv
 
 # Art Gallery
 
-> {{ONE SENTENCE: what it does and who it is for. Not what you wish it did — what it does today.}}
+The art gallery displays artworks the artist uploads, it is to show viewers such as family and friends so that they can admire it in an interactive way with zooming in and clicking on artworks.
 
-
-**Status:** {{Working / Partially working — say plainly what does not work yet}}
-**Built by:** {{Your name}} · {{Course, term}}
+**Status:** Working
+**Built by:** Jennifer Spencer · Capstone Project (CSC 4950), Fall 2026
 
 ## 1. What this is and who it is for
 
-The project is an art gallery that is able to take an artists artwork .png and its .procreate and upload it into a 3D and 2D gallery. The galllery allows interactivity and extra information from an uploaded .procreate file when the artwork is uploaded to the website.
-
-{{2–4 sentences: the problem, the user, the thing it replaces. A reader who stops here should be able
-to decide whether to keep reading.}}
+The project is an art gallery that is able to take an artists artwork .png and its .procreate and upload it into a 3D and 2D gallery. The galllery allows interactivity and extra information from an uploaded .procreate file when the artwork is uploaded to the website. The art gallery replaces the need to constantly redownload artworks and go into the Procreate App to look for the scattered procreate canvas information.
 
 **What it does not do:** {{2–3 honest non-goals. This is the part that earns trust.}}
+-   It does not support mutiple artists - there is not user account system in this version
+-   It does not allow online store for purchasing or selling of the artworks.
 
 ## 2. Demo
 
-{{Screenshot, animated GIF, or a 60–90 second recording; for a CLI, a real terminal session. Commit the
-image under `docs/img/` and use a relative path so it renders on GitHub.}}
+docs\img\2D-Overview.png
+docs\img\3D-Artwork-Popup.png
+docs\img\Upload-Page.png
+docs\img\Website-Gallery.png
 
 ## 3. Prerequisites
 
@@ -148,7 +148,7 @@ Never commit `.env`. Placeholder values only in this file and in `.env.example`.
 ## 6. Run
 
 ```
-./script/setup - don't do if allready ran
+./script/setup - don't do if already ran
 ./script/smoke
 npm run dev
 ```

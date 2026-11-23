@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict'
 import { test } from 'vitest'
 
-import { getOnly2DArtworks, getOnly3DArtworks } from '../src/App.jsx'
+import {
+  getBoundedTranslation,
+  getOnly2DArtworks,
+  getOnly3DArtworks,
+} from '../src/App.jsx'
 import { getDisplayedArtworks, SAMPLE_ARTWORKS } from '../src/sampleArtworks.js'
 import { getImages } from '../src/Artwork.jsx'
 
@@ -78,6 +82,19 @@ test('3D gallery includes 3D and both-gallery artworks exactly once', () => {
     { id: '3d', gallery_type: '3D' },
     { id: 'both', gallery_type: 'both' },
   ])
+})
+
+test('orbit translation keeps both the camera and target inside the room bounds', () => {
+  const positiveDelta = getBoundedTranslation(3.9, 3.7, -3.8, 3.8)
+  assert.ok(Math.abs(positiveDelta + 0.1) < 1e-10)
+  assert.ok(3.9 + positiveDelta <= 3.8)
+  assert.ok(3.7 + positiveDelta <= 3.8)
+
+  const negativeDelta = getBoundedTranslation(-3.9, -3.7, -3.8, 3.8)
+  assert.ok(Math.abs(negativeDelta - 0.1) < 1e-10)
+  assert.ok(-3.9 + negativeDelta >= -3.8)
+  assert.ok(-3.7 + negativeDelta >= -3.8)
+  assert.equal(getBoundedTranslation(0, 0, -3.8, 3.8), 0)
 })
 
 test('offline gallery uses sample artwork only when no real artworks are available', () => {
