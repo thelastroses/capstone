@@ -1,7 +1,7 @@
 import { useGLTF, useTexture } from '@react-three/drei';
 
 function Gallery() {
-  const { scene } = useGLTF('/models/EmptyGalleryScene.glb');
+  const { scene } = useGLTF('/models/galleryroom4.glb');
   return <primitive object={scene} scale={1} />;
 }
 
