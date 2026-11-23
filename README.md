@@ -14,6 +14,14 @@ The project is an art gallery that is able to take artists artwork and upload it
 - `src/`, `tests/` — application source and automated tests
 - `docs/definition-of-done.md` — a list of items that must be completed to be have a item considered as done
 
+## Clone
+
+```In cmd
+
+git clone https://github.com/thelastroses/capstone.git capstone
+cd capstone
+```
+
 ## How to run it
 
 You need Node.js 22.12.0 or newer and Docker Desktop running. From the project folder,
@@ -102,10 +110,10 @@ The project is an art gallery that is able to take an artists artwork .png and i
 
 ## 2. Demo
 
-docs\img\2D-Overview.png
-docs\img\3D-Artwork-Popup.png
-docs\img\Upload-Page.png
-docs\img\Website-Gallery.png
+docs/img/2D-Overview.png
+docs/img/3D-Artwork-Popup.png
+docs/img/Upload-Page.png
+docs/img/Website-Gallery.png
 
 ## 3. Prerequisites
 
