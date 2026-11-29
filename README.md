@@ -198,3 +198,9 @@ MIT License — see `LICENSE`.
 
 jspencer0709@gmail.com · Architecture: `docs/architecture.md` · Operations: `docs/runbook.md` ·
 Decisions: `docs/adr/README.md` · New here? `docs/onboarding.md`
+
+## Additional Variable Documentation
+
+| What it does | Required or optional | Where to get it | Safe local value |
+| VITE_SUPABASE_URL | Tells frontend where to connect to Supabase | Required | Local Supabase status output or Supabase project settings |  http://127.0.0.1:54321 |
+| VITE_SUPABASE_ANON_KEY | Connects frontend to Supabase using anonymous key | Required | Local Supabase status output or Supabase project settings | Your local Supabase anon key, no production key in example file |

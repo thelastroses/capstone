@@ -36,7 +36,16 @@ Reflect: If someone installed your project six months from now with floating ver
 ## Rep 3 - Rewrite .env.example as a contract
 
 Every variable your code reads gets an entry, and every entry answers four questions: what it does, required or optional, where to get it, and a safe local value.
--   
+-   Put in .env.example as comments and in README.md as Additional Variable Documentation
 
 Reflect: How many variables did you find that your code reads but the contract never listed? Each one would have been a silent failure for your successor. Write down the number.
--   
+-   0
+
+## Rep 5 - The amnesia test
+Reflect: What was not committed? There is almost always something. Say what it was, and how long your successor would have spent before figuring it out on their own.
+-   Nothing was not commited, everything passed.
+
+## Rep 7 - The secret hunt
+
+Reflect: What did you find, and how old is the commit? If you found nothing, say what you searched and why you believe the search was adequate — “I ran one grep” is not a clean bill of health.
+-  I did not find any hard coded credentials or passwords so I do not need to rotate anything, there are only references for Supabase credentials and key variables for request.
