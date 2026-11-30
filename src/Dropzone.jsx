@@ -55,6 +55,7 @@ const Dropzone = ({ className }) => {
   const [activeArtworkId, setActiveArtworkId] = useState(null)
   const [extractedInfo, setExtractedInfo] = useState(null)
   const [selectedGalleryType, setSelectedGalleryType] = useState('');
+  const [artworkToDelete, setArtworkToDelete] = useState(null);
 
   const onDrop = useCallback(async (acceptedFiles, rejectedFiles) => {
     
@@ -383,10 +384,12 @@ const Dropzone = ({ className }) => {
 
               
               <button
+                type="button"
+                aria-label={`Delete ${artworks.png_name}`}
                 className='w-7 h-7 border rounded-full flex justify-center items-center absolute button-hover move-trash'
-                onClick={() => removeFile(artworks)}
+                onClick={() => setArtworkToDelete(artworks)}
               >
-                <img className="w-5 h-5" style={{filter:'invert(1)'}} src={deleteIcon}/>
+                <img className="w-5 h-5" style={{filter:'invert(1)'}} src={deleteIcon} alt=""/>
               </button>
 
               <div className='pl-3 pt-7 text-[14px]'>
@@ -432,6 +435,51 @@ const Dropzone = ({ className }) => {
             </li>
           ))}
         </ul>
+
+        {artworkToDelete && (
+          <div className="fixed inset-0 z-50 grid place-items-center bg-black/70 p-4">
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="delete-confirmation-title"
+              className="w-full max-w-md rounded-[20px] bg-[#b6bfc1] p-6 text-[#111314]"
+            >
+              <h2
+                id="delete-confirmation-title"
+                className="text-xl font-bold"
+              >
+                Are you sure?
+              </h2>
+
+              <p className="mt-3">
+                Are you sure you want to delete "{artworkToDelete.png_name}"?
+                This action cannot be undone.
+              </p>
+
+              <div className="mt-6 flex justify-end gap-3">
+                <button
+                  type="button"
+                  className="rounded-[20px] border border-[#111314] px-4 py-2 button-hover"
+                  onClick={() => setArtworkToDelete(null)}
+                >
+                  Cancel
+                </button>
+
+                <button
+                  type="button"
+                  className="rounded-[20px] bg-[#111314] px-4 py-2 text-white button-hover"
+                  onClick={async () => {
+                    const artwork = artworkToDelete;
+                    setArtworkToDelete(null);
+                    await removeFile(artwork);
+                  }}
+                >
+                  Yes, delete
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
 
           <form onSubmit={handleSubmit}>
             <h2 className='text-[24px] font-bold flex items-center justify-center my-10 '> Choose Gallery Type</h2>

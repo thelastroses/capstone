@@ -1,5 +1,5 @@
 import Gallery, { ArtworkCanvas } from "./Gallery";
-import { Suspense, useState, useEffect, useRef } from 'react';
+import React, { Suspense, useState, useEffect, useRef } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { OrbitControls, Stage, Text} from '@react-three/drei';
 import { BrowserRouter, Routes, Route, Link } from "react-router-dom";
@@ -22,10 +22,17 @@ export function getOnly3DArtworks(artworks){
   );
 }
 
-function getWallArtworkLayout(index, spacing, start) {
+function getWallArtworkLayout(index) {
+  const row = Math.floor(index / 5);
+  const indexInRow = index % 5;
+
+  const spacing = 1.3;
+
   return {
-    alongWall: start + index * spacing,
-    width: 0.85,
+    alongWall: (indexInRow - 2) * spacing,
+    y: 2.38 - row * 1,
+    width: 1,
+    height: 0.85,
   };
 }
 
@@ -33,6 +40,30 @@ export function getBoundedTranslation(targetPosition, cameraPosition, min, max) 
   const minTranslation = Math.max(min - targetPosition, min - cameraPosition);
   const maxTranslation = Math.min(max - targetPosition, max - cameraPosition);
   return Math.max(minTranslation, Math.min(maxTranslation, 0));
+}
+
+class ErrorBoundary extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  componentDidCatch(error, errorInfo) {
+    console.error("Gallery error:", error, errorInfo);
+    toast.error(this.props.message, { duration: 5000 });
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return null;
+    }
+
+    return this.props.children;
+  }
 }
 
 function BoundedOrbitControls({ enabled }) {
@@ -87,6 +118,7 @@ const App = () => {
 const Home = () => {
   
   const [controlsEnabled, setControlsEnabled] =  useState(true);
+  const [showContactConfirmation, setShowContactConfirmation] = useState(false);
   const [selectedArtwork, setSelectedArtwork] = useState(null);
   const [images, setImages] = useState([])
   const [loadErrorMessage, setLoadErrorMessage] = useState(null)
@@ -157,7 +189,7 @@ const Home = () => {
             </button>
           </div>
         )}
-
+<ErrorBoundary message="The 3D gallery could not load. Please refresh the page and try again.">
         <Canvas className="button-hover"
           camera={{ position: [3, 1.5, 3], fov: 39.6, zoom: .6}}
           onPointerMissed={() => {
@@ -165,8 +197,9 @@ const Home = () => {
             setControlsEnabled(true);
           }}
         >
-          
-          <BoundedOrbitControls enabled={controlsEnabled} />
+          <ErrorBoundary message="The zoom controls are unavailable. Please try again later.">
+            <BoundedOrbitControls enabled={controlsEnabled} />
+          </ErrorBoundary>
 
           <Suspense fallback={null}>
             <Stage
@@ -177,7 +210,7 @@ const Home = () => {
             >
               <Gallery />
               {frontWallArtworks.map((artwork, index) => {
-                const layout = getWallArtworkLayout(index, 1.75, -2.35);
+                const layout = getWallArtworkLayout(index);
                 const imageUrl = artwork.image_url || supabase.storage
                   .from('artworks')
                   .getPublicUrl(artwork.png_path).data.publicUrl;
@@ -187,9 +220,9 @@ const Home = () => {
                     key={artwork.id}
                     artwork={artwork}
                     imageUrl={imageUrl}
-                    position={[layout.alongWall, 2, -4.16]}
+                    position={[layout.alongWall + 0.24, layout.y, -4.16]}
                     width={layout.width}
-                    height={3}
+                    height={layout.height}
                     onSelect={(selected) => {
                       setSelectedArtwork(selected);
                       setControlsEnabled(false);
@@ -198,7 +231,7 @@ const Home = () => {
                 );
               })}
               {leftWallArtworks.map((artwork, index) => {
-                const layout = getWallArtworkLayout(index, 1.75, -3.065);
+                const layout = getWallArtworkLayout(index);
                 const imageUrl = artwork.image_url || supabase.storage
                   .from('artworks')
                   .getPublicUrl(artwork.png_path).data.publicUrl;
@@ -206,7 +239,7 @@ const Home = () => {
                 return (
                   <group
                     key={artwork.id}
-                    position={[-3.46, 2, layout.alongWall]}
+                    position={[-3.46, layout.y, layout.alongWall - .4]}
                     rotation={[0, Math.PI / 2, 0]}
                   >
                     <ArtworkCanvas
@@ -214,7 +247,7 @@ const Home = () => {
                       imageUrl={imageUrl}
                       position={[0, 0, 0]}
                       width={layout.width}
-                      height={3}
+                      height={layout.height}
                       onSelect={(selected) => {
                         setSelectedArtwork(selected);
                         setControlsEnabled(false);
@@ -225,18 +258,22 @@ const Home = () => {
               })}
 
               {!databaseUnavailable && !isLoadingImages && images.length === 0 && (
-      
-      
-            <Text color="#f15a30" fontSize={0.2} position={[0,2.0,0]} rotation={[0,.75,0]}>
-              To begin uploading choose an artwork and drop it into the dashed box above
+                <Text color="#f15a30" fontSize={0.2} position={[0,2.0,0]} rotation={[0,.75,0]}>
+                Controls Enabled: Zooming, Shift + Right Click to move positioning</Text>
+              )}
+
+            {!databaseUnavailable && !isLoadingImages && images.length === 0 && (
+            <Text color="#f15a30" fontSize={0.2} position={[0,1.7,0]} rotation={[0,.75,0]}>
+              To begin uploading go into the upload page using the button in the top left
             </Text>
        
 
         )}
+        
             </Stage>
           </Suspense>
         </Canvas>
-        
+        </ErrorBoundary>
       {selectedArtwork && (
         <div
           className="fixed inset-0 z-10 grid place-items-center bg-black/70 p-4 button-hover"
@@ -341,7 +378,7 @@ const Home = () => {
                   {!databaseUnavailable && !isLoadingImages && images.length === 0 && (
                   <div>
                       <h2 className='text-center text-[20px] warning'>
-                        To begin uploading choose an artwork and drop it into the dashed box above
+                        To begin uploading go into the upload page using the button in the top left
                       </h2>
                   </div>
 
@@ -353,11 +390,63 @@ const Home = () => {
           <div className='mx-auto grid w-full max-w-3xl place-items-center rounded-[20px] py-20' style={{background:'#b6bfc1'}}>
                   <h2 className="text-[28px] font-black" >Contact Me!</h2>
                   <h2 className="pt-10">G-Mail:</h2>
-                  <a href='mailto:jspencer0709@gmail.com'>
-                    <img className="w-15 button-hover" src={envelopeIcon}/>
-                  </a>
+                  <button
+                    type="button"
+                    onClick={() => setShowContactConfirmation(true)}
+                    aria-label="Contact me by email"
+                  >
+                    <img className="w-15 button-hover" src={envelopeIcon} alt="Email me"/>
+                  </button>
           </div>
-                  
+
+                 {showContactConfirmation && (
+                    <div className="fixed inset-0 z-50 grid place-items-center bg-black/70 p-4">
+                      <div
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="contact-confirmation-title"
+                        className="w-full max-w-md rounded-[20px] bg-[#b6bfc1] p-6 text-[#111314]"
+                      >
+                        <h2
+                          id="contact-confirmation-title"
+                          className="text-xl font-bold"
+                        >
+                          Open your email app?
+                        </h2>
+
+                        <p className="mt-3">
+                          Would you like to open your email app to contact me?
+                        </p>
+
+                        <div className="mt-6 flex justify-end gap-3">
+                          <button
+                            type="button"
+                            className="rounded-[20px] border border-[#111314] px-4 py-2 button-hover"
+                            onClick={() => setShowContactConfirmation(false)}
+                          >
+                            Cancel
+                          </button>
+
+                          <button
+                            type="button"
+                            className="rounded-[20px] bg-[#111314] px-4 py-2 text-white button-hover"
+                            onClick={() => {
+                              setShowContactConfirmation(false);
+
+                                toast.error(
+                                  "If your email app did not open, your browser may have blocked the request. Please email jspencer0709@gmail.com directly.",
+                                  { duration: 5000 }
+                                );
+
+                              window.location.href = "mailto:jspencer0709@gmail.com";
+                            }}
+                          >
+                            Yes, continue
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  )} 
         </div>
         </div>
       </div>

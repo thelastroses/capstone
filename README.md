@@ -189,6 +189,7 @@ docs/        specification, architecture, runbook, decision records
 |---|---|---|
 | Artwork not uploading? | Artwork is not a .png or .procreate file type | Choose a file type that is not a .png or .procreate |
 | The `VITE_SUPABASE_ANON_KEY` is missing? | .script/setup has not been run in Git Bash | Run `.script/setup` then retry the `./script/smoke` |
+| Website not starting? | Docker needs to be running | Download/Open and start running Docker |
 
 ## 10. License
 
