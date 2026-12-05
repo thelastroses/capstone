@@ -1,0 +1,1 @@
+The project is an art gallery that is able to take an artist's artwork and upload it into a 3D and 2D gallery, allowing for interactivity.
